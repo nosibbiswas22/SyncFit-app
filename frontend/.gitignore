@@ -1,0 +1,16 @@
+# Maven build output
+/target/
+/dist/
+/.mvn/target/
+
+# Java compiler and crash output
+*.class
+hs_err_pid*
+replay_pid*
+
+# IDE metadata
+/.idea/
+*.iml
+
+# Logs
+*.log
