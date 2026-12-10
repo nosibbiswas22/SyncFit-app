@@ -44,8 +44,6 @@ function readToken(req) {
   return req.cookies.get(COOKIE_NAME)?.value || null;
 }
 
-// Returns { user, session }. The user always comes from the verified session,
-// never from an id sent in the request body.
 export async function requireAuth(req) {
   const token = readToken(req);
   if (!token) throw unauthorized();

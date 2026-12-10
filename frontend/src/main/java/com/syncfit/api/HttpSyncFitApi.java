@@ -25,7 +25,7 @@ import java.util.Locale;
 import java.util.Set;
 
 public final class HttpSyncFitApi implements SyncFitApi {
-    private static final String DEFAULT_BASE_URL = "http://localhost:3000/api/v1/";
+    private static final String DEFAULT_BASE_URL = "https://syncfitbd.vercel.app/api/v1/";
 
     private final HttpClient client;
     private final URI baseUri;
