@@ -66,6 +66,46 @@ All request and response bodies use JSON unless a route returns `204 No Content`
 | `GET` | `/jobs/{jobId}/applications` | Yes, job owner | List applications for a job. |
 | `PATCH` | `/applications/{applicationId}/status` | Yes, job owner | Set application `status` to `ACCEPTED` or `REJECTED`. New applications start as `PENDING`. |
 
+### Use the API from a UI
+
+Set the API base URL to the deployed backend origin plus `/api/v1`. This helper handles JSON requests, bearer-token authentication, empty `204` responses, and API error messages:
+
+```js
+const API_BASE = "https://your-domain.com/api/v1";
+
+async function apiFetch(path, { token, ...options } = {}) {
+  const headers = new Headers(options.headers);
+  if (options.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+
+  const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  if (response.status === 204) return null;
+
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Request failed");
+  return data;
+}
+```
+
+Example calls:
+
+```js
+const jobs = await apiFetch("/jobs?openOnly=true");
+
+const session = await apiFetch("/auth/login", {
+  method: "POST",
+  body: JSON.stringify({ email, password }),
+});
+
+const profile = await apiFetch("/users/me", { token: session.token });
+```
+
+The API returns errors as `{ "code": "...", "message": "..." }`. Use `message` to show a useful error in the UI.
+
+The website's **Download for Windows** link opens the project's [GitHub Releases](https://github.com/nosibbiswas22/SyncFit-app/releases). Publish a release and attach the generated `SyncFit-1.0.0.exe` installer there to make it available to visitors.
+
 Job `mode`, `type`, and `skills` are free-form strings. A user cannot apply to their own job, and can apply only once per job.
 
 Errors use this JSON shape:

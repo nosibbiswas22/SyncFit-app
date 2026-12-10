@@ -7,7 +7,7 @@ export async function connectDB() {
   if (!uri) throw new Error("MONGODB_URI is not defined. Copy .env.example to .env.local.");
   if (cache.conn) return cache.conn;
   if (!cache.promise) {
-    cache.promise = mongoose.connect(uri, { bufferCommands: false }).then((m) => m);
+    cache.promise = mongoose.connect(uri, { dbName: "syncfit", bufferCommands: false }).then((m) => m);
   }
   try {
     cache.conn = await cache.promise;

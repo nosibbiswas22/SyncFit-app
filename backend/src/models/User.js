@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { jsonTransform } from "./_transform";
 
 const UserSchema = new mongoose.Schema(
   {
@@ -16,9 +15,12 @@ const UserSchema = new mongoose.Schema(
   {
     timestamps: true,
     toJSON: {
-      ...jsonTransform,
+      virtuals: false,
+      versionKey: false,
       transform(doc, ret) {
-        jsonTransform.transform(doc, ret);
+        ret.id = String(ret._id);
+        delete ret._id;
+        delete ret.passwordHash;
         delete ret.savedJobs;
         return ret;
       },

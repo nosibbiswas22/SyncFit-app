@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { jsonTransform } from "./_transform";
 
 export const APPLICATION_STATUSES = ["PENDING", "ACCEPTED", "REJECTED"];
 
@@ -27,11 +26,14 @@ const ApplicationSchema = new mongoose.Schema(
   {
     timestamps: true,
     toJSON: {
-      ...jsonTransform,
+      virtuals: false,
+      versionKey: false,
       transform(doc, ret) {
-        jsonTransform.transform(doc, ret);
+        ret.id = String(ret._id);
+        delete ret._id;
         ret.jobId = String(ret.jobId);
         delete ret.userId;
+        delete ret.passwordHash;
         return ret;
       },
     },

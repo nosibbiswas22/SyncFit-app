@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { jsonTransform } from "./_transform";
 
 const JobSchema = new mongoose.Schema(
   {
@@ -23,9 +22,11 @@ const JobSchema = new mongoose.Schema(
   {
     timestamps: true,
     toJSON: {
-      ...jsonTransform,
+      virtuals: false,
+      versionKey: false,
       transform(doc, ret) {
-        jsonTransform.transform(doc, ret);
+        ret.id = String(ret._id);
+        delete ret._id;
         ret.ownerId = String(ret.ownerId);
         return ret;
       },

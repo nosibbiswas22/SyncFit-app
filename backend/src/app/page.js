@@ -1,69 +1,103 @@
-import Image from "next/image";
+const releasesUrl = "https://github.com/nosibbiswas22/SyncFit-app/releases";
+
+const features = [
+  ["Discover roles", "Search flexible, remote, hybrid, and on-site opportunities."],
+  ["Stay organized", "Save interesting jobs and follow every application in one place."],
+  ["Make connections", "Create a profile and share opportunities with the SyncFit community."],
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="min-h-screen bg-[#f8faf8] text-slate-950">
+      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
+        <a href="#" className="flex items-center gap-3" aria-label="SyncFit home">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 text-lg font-bold text-white">S</span>
+          <span className="text-xl font-bold tracking-tight">SyncFit</span>
+        </a>
+        <nav className="flex items-center gap-6 text-sm font-medium text-slate-600">
+          <a className="hidden transition hover:text-emerald-800 sm:inline" href="#features">Features</a>
+          <a className="rounded-full bg-slate-950 px-5 py-3 text-white transition hover:bg-emerald-800" href={releasesUrl} target="_blank" rel="noreferrer">
+            Get the app
+          </a>
+        </nav>
+      </header>
+
+      <section className="mx-auto grid max-w-7xl items-center gap-14 px-6 pb-24 pt-14 lg:grid-cols-[1.05fr_0.95fr] lg:px-10 lg:pb-32 lg:pt-20">
+        <div>
+          <p className="mb-6 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800">
+            Your next opportunity starts here
           </p>
+          <h1 className="max-w-2xl text-5xl font-bold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
+            Find work that fits <span className="text-emerald-700">your life.</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
+            Explore opportunities, keep track of applications, and connect with
+            the right people, all from one simple desktop app.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-4">
+            <a className="inline-flex items-center gap-3 rounded-full bg-emerald-700 px-6 py-4 font-semibold text-white shadow-lg shadow-emerald-900/10 transition hover:-translate-y-0.5 hover:bg-emerald-800" href={releasesUrl} target="_blank" rel="noreferrer">
+              Download for Windows
+            </a>
+            <span className="text-sm text-slate-500">Free to download - Windows 10/11</span>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="relative mx-auto w-full max-w-lg">
+          <div className="absolute -inset-5 rounded-[2.5rem] bg-emerald-100/70 blur-2xl" aria-hidden="true" />
+          <div className="relative rounded-[2rem] border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-900/10 sm:p-8">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-5">
+              <div>
+                <p className="text-sm font-medium text-slate-500">Your dashboard</p>
+                <h2 className="mt-1 text-xl font-bold">Find your next role</h2>
+              </div>
+              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">SyncFit</span>
+            </div>
+            {[
+              ["Product Designer", "Northstar Studio - Remote", "Full-time", ["Design", "Flexible"]],
+              ["Junior Developer", "BrightPath - Hybrid", "Internship", ["Java", "Learning"]],
+            ].map(([title, company, type, tags]) => (
+              <article key={title} className="mt-5 rounded-2xl border border-slate-100 bg-[#fbfcfb] p-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <h3 className="font-semibold">{title}</h3>
+                    <p className="mt-1 text-sm text-slate-500">{company}</p>
+                  </div>
+                  <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600">{type}</span>
+                </div>
+                <div className="mt-4 flex gap-2">
+                  {tags.map((tag) => <span key={tag} className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">{tag}</span>)}
+                </div>
+              </article>
+            ))}
+            <p className="mt-5 rounded-xl bg-slate-950 px-4 py-3 text-sm text-white">
+              Keep your applications organized
+            </p>
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section id="features" className="border-y border-slate-200 bg-white">
+        <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10">
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-emerald-700">Make your next move</p>
+          <h2 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Everything you need to move forward.</h2>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {features.map(([title, description], index) => (
+              <article key={title} className="rounded-2xl border border-slate-200 bg-[#fbfcfb] p-6">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 font-bold text-emerald-800">{`0${index + 1}`}</span>
+                <h3 className="mt-5 text-lg font-bold">{title}</h3>
+                <p className="mt-2 leading-7 text-slate-600">{description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-10">
+        <p>SyncFit. Find your fit.</p>
+        <a className="font-medium text-slate-700 transition hover:text-emerald-800" href="https://github.com/nosibbiswas22/SyncFit-app" target="_blank" rel="noreferrer">
+          View project on GitHub
+        </a>
+      </footer>
+    </main>
   );
 }
