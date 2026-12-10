@@ -2,10 +2,13 @@ import jwt from "jsonwebtoken";
 import { NextResponse } from "next/server";
 import User from "@/models/User";
 import Session from "@/models/Session";
-import { unauthorized } from "@/lib/api";
 
 export const COOKIE_NAME = "syncfit_token";
 const days = () => Number(process.env.SESSION_DAYS) || 7;
+
+function unauthorized(message = "Authentication required") {
+  return Object.assign(new Error(message), { status: 401, code: "UNAUTHORIZED" });
+}
 
 function secret() {
   if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is not defined");
