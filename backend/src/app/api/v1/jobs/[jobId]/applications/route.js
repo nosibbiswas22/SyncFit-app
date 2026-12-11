@@ -5,44 +5,10 @@ import Application from "@/models/Application";
 import Job from "@/models/Job";
 import { requireAuth } from "@/lib/auth";
 
-function routeError(error, context) {
-  if (error?.status && error?.code) {
-    return NextResponse.json({ code: error.code, message: error.message }, { status: error.status });
-  }
-  if (error instanceof mongoose.Error.ValidationError) {
-    const message = Object.values(error.errors).map((item) => item.message).join("; ");
-    return NextResponse.json({ code: "VALIDATION_ERROR", message }, { status: 400 });
-  }
-  if (error instanceof mongoose.Error.CastError) {
-    return NextResponse.json(
-      { code: "VALIDATION_ERROR", message: `Invalid value for ${error.path}` },
-      { status: 400 }
-    );
-  }
-  if (error?.code === 11000) {
-    return NextResponse.json({ code: "CONFLICT", message: "Duplicate value" }, { status: 409 });
-  }
-  console.error(context, error);
-  return NextResponse.json(
-    { code: "INTERNAL_ERROR", message: "Something went wrong" },
-    { status: 500 }
-  );
-}
-
-function createRouteError(status, code, message) {
-  return Object.assign(new Error(message), { status, code });
-}
-
-const validationError = (message) => createRouteError(400, "VALIDATION_ERROR", message);
-const forbidden = (message) => createRouteError(403, "FORBIDDEN", message);
-const notFound = (message) => createRouteError(404, "NOT_FOUND", message);
-const conflict = (message) => createRouteError(409, "CONFLICT", message);
+const validationError = (message) =>
+  Object.assign(new Error(message), { status: 400, code: "VALIDATION_ERROR" });
 
 const today = () => new Date().toISOString().slice(0, 10);
-
-function assertJobId(jobId) {
-  if (!mongoose.isValidObjectId(jobId)) throw validationError("jobId is not a valid id");
-}
 
 function requireString(body, field, { max = 200, required = true } = {}) {
   const value = body[field];
@@ -63,25 +29,51 @@ export async function POST(request, { params }) {
     await connectDB();
     const { user } = await requireAuth(request);
     const { jobId } = await params;
-    assertJobId(jobId);
+    if (!mongoose.isValidObjectId(jobId)) {
+      return NextResponse.json(
+        { code: "VALIDATION_ERROR", message: "jobId is not a valid id" },
+        { status: 400 }
+      );
+    }
 
     const job = await Job.findById(jobId);
-    if (!job) throw notFound("Job not found");
-    if (String(job.ownerId) === user.id) throw forbidden("You cannot apply to your own job");
-    if (job.deadline < today()) throw validationError("This job is no longer accepting applications");
+    if (!job) {
+      return NextResponse.json({ code: "NOT_FOUND", message: "Job not found" }, { status: 404 });
+    }
+    if (String(job.ownerId) === user.id) {
+      return NextResponse.json(
+        { code: "FORBIDDEN", message: "You cannot apply to your own job" },
+        { status: 403 }
+      );
+    }
+    if (job.deadline < today()) {
+      return NextResponse.json(
+        { code: "VALIDATION_ERROR", message: "This job is no longer accepting applications" },
+        { status: 400 }
+      );
+    }
 
     const body = await request.json();
     if (!body || typeof body !== "object" || Array.isArray(body)) {
-      throw validationError("Request body must be a JSON object");
+      return NextResponse.json(
+        { code: "VALIDATION_ERROR", message: "Request body must be a JSON object" },
+        { status: 400 }
+      );
     }
     const coverLetter = requireString(body, "coverLetter", { max: 5000 });
     const resumeUrl = requireString(body, "resumeUrl", { max: 500, required: false }) ?? "";
     if (resumeUrl && !/^https?:\/\//i.test(resumeUrl)) {
-      throw validationError("resumeUrl must be an http(s) URL");
+      return NextResponse.json(
+        { code: "VALIDATION_ERROR", message: "resumeUrl must be an http(s) URL" },
+        { status: 400 }
+      );
     }
 
     if (await Application.exists({ jobId, userId: user._id })) {
-      throw conflict("You have already applied to this job");
+      return NextResponse.json(
+        { code: "CONFLICT", message: "You have already applied to this job" },
+        { status: 409 }
+      );
     }
 
     const application = await Application.create({
@@ -104,7 +96,21 @@ export async function POST(request, { params }) {
         { status: 400 }
       );
     }
-    return routeError(error, "Apply for job error");
+    if (error?.status && error?.code) {
+      return NextResponse.json({ code: error.code, message: error.message }, { status: error.status });
+    }
+    if (error?.code === 11000) {
+      return NextResponse.json({ code: "CONFLICT", message: "You have already applied to this job" }, { status: 409 });
+    }
+    if (error?.name === "ValidationError") {
+      const message = Object.values(error.errors).map((item) => item.message).join("; ");
+      return NextResponse.json({ code: "VALIDATION_ERROR", message }, { status: 400 });
+    }
+    console.error("Apply for job error:", error);
+    return NextResponse.json(
+      { code: "INTERNAL_ERROR", message: "Something went wrong" },
+      { status: 500 }
+    );
   }
 }
 
@@ -114,15 +120,34 @@ export async function GET(request, { params }) {
     await connectDB();
     const { user } = await requireAuth(request);
     const { jobId } = await params;
-    assertJobId(jobId);
+    if (!mongoose.isValidObjectId(jobId)) {
+      return NextResponse.json(
+        { code: "VALIDATION_ERROR", message: "jobId is not a valid id" },
+        { status: 400 }
+      );
+    }
 
     const job = await Job.findById(jobId);
-    if (!job) throw notFound("Job not found");
-    if (String(job.ownerId) !== user.id) throw forbidden("Only the job owner can view applicants");
+    if (!job) {
+      return NextResponse.json({ code: "NOT_FOUND", message: "Job not found" }, { status: 404 });
+    }
+    if (String(job.ownerId) !== user.id) {
+      return NextResponse.json(
+        { code: "FORBIDDEN", message: "Only the job owner can view applicants" },
+        { status: 403 }
+      );
+    }
 
     const applications = await Application.find({ jobId }).sort({ appliedAt: -1 });
     return NextResponse.json(applications.map((application) => application.toJSON()));
   } catch (error) {
-    return routeError(error, "Get job applicants error");
+    if (error?.status && error?.code) {
+      return NextResponse.json({ code: error.code, message: error.message }, { status: error.status });
+    }
+    console.error("Get job applicants error:", error);
+    return NextResponse.json(
+      { code: "INTERNAL_ERROR", message: "Something went wrong" },
+      { status: 500 }
+    );
   }
 }

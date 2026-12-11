@@ -42,22 +42,41 @@ final class ApplicantsDialog {
         dialog.getDialogPane().setMinHeight(560);
         VBox applicants = new VBox(12);
         applicants.setPadding(new javafx.geometry.Insets(8, 2, 8, 2));
-        renderApplicants(applicants, job, state);
+        Label summary = label("Loading applications…", "muted");
+        Label error = label("", "error");
         ScrollPane scrollPane = new ScrollPane(applicants);
         scrollPane.setFitToWidth(true);
         scrollPane.setPrefViewportHeight(440);
         VBox content = new VBox(14,
-            UiSupport.head("APPLICATION REVIEW", job.title(),
-                state.applicantsFor(job).size() + " application(s) · deadline " + UiSupport.formatDate(job.deadline())
-                    + " · review each profile and choose an outcome", null),
-            scrollPane);
+            UiSupport.head(job.title(), "", null),
+            summary, error, scrollPane);
         content.setPadding(new javafx.geometry.Insets(12));
         dialog.getDialogPane().setContent(content);
-        dialog.showAndWait();
+        dialog.show();
+        loadApplicants(applicants, summary, error, job, state, scene);
     }
 
-    private static void renderApplicants(VBox container, Job job, AppState state) {
-        var rows = state.applicantsFor(job);
+    private static void loadApplicants(
+            VBox container, Label summary, Label error, Job job, AppState state, Scene scene) {
+        UiSupport.runAsync(() -> state.applicantsFor(job), rows -> {
+            if (summary != null) {
+                summary.setText(rows.size() + " application(s) · deadline " + UiSupport.formatDate(job.deadline())
+                    + " · review each profile and choose an outcome");
+            }
+            error.setText("");
+            renderApplicants(container, job, state, rows, error, scene);
+        }, failure -> {
+            if (summary != null) {
+                summary.setText("Could not load applications.");
+            }
+            error.setText(UiSupport.errorMessage(failure));
+            UiSupport.showError(scene, failure);
+        });
+    }
+
+    private static void renderApplicants(
+            VBox container, Job job, AppState state, java.util.List<Applicant> rows,
+            Label error, Scene scene) {
         container.getChildren().clear();
         if (rows.isEmpty()) {
             VBox empty = new VBox(8,
@@ -68,21 +87,19 @@ final class ApplicantsDialog {
         }
         for (Applicant applicant : rows) {
             container.getChildren().add(applicantCard(applicant, state,
-                () -> renderApplicants(container, job, state)));
+                () -> loadApplicants(container, null, error, job, state, scene), error));
         }
     }
 
-    private static VBox applicantCard(Applicant applicant, AppState state, Runnable refresh) {
+    private static VBox applicantCard(Applicant applicant, AppState state, Runnable refresh, Label error) {
         ApplicationStatus status = applicant.status();
         String skills = applicant.candidate().skills().stream().collect(Collectors.joining(", "));
-        Button accept = button("Accept applicant", "primary", () -> {
-            state.decideApplicant(applicant, ApplicationStatus.ACCEPTED);
-            refresh.run();
-        });
-        Button reject = button("Decline", "outline", () -> {
-            state.decideApplicant(applicant, ApplicationStatus.REJECTED);
-            refresh.run();
-        });
+        Button accept = button("Accept applicant", "primary", () -> {});
+        Button reject = button("Decline", "outline", () -> {});
+        accept.setOnAction(event -> decide(
+            applicant, state, ApplicationStatus.ACCEPTED, accept, reject, refresh, error));
+        reject.setOnAction(event -> decide(
+            applicant, state, ApplicationStatus.REJECTED, accept, reject, refresh, error));
         accept.setDisable(status == ApplicationStatus.ACCEPTED);
         reject.setDisable(status == ApplicationStatus.REJECTED);
         String statusStyle = switch (status) {
@@ -98,10 +115,23 @@ final class ApplicantsDialog {
                 label(applicant.candidate().headline(), "muted"),
                 label(applicant.candidate().email() + "  ·  Applied " + applicant.appliedAt(), "muted")),
                 grow(), statusLabel),
-            new VBox(6, label("APPLICATION NOTE", "eyebrow"), label(applicant.coverLetter(), "body-copy")),
+            new VBox(6, label("Application note", "field"), label(applicant.coverLetter(), "body-copy")),
             label("Skills  ·  " + (skills.isBlank() ? "Not provided" : skills), "muted"),
             resumeLink(applicant),
             actions);
+    }
+
+    private static void decide(
+            Applicant applicant, AppState state, ApplicationStatus status,
+            Button accept, Button reject, Runnable refresh, Label error) {
+        accept.setDisable(true);
+        reject.setDisable(true);
+        error.setText("");
+        UiSupport.runAsync(() -> state.decideApplicant(applicant, status), updated -> refresh.run(), failure -> {
+            error.setText(UiSupport.errorMessage(failure));
+            accept.setDisable(false);
+            reject.setDisable(false);
+        });
     }
 
     private static Node resumeLink(Applicant applicant) {
@@ -117,7 +147,7 @@ final class ApplicantsDialog {
         });
         Label url = label(applicant.resumeUrl(), "resume-link");
         url.setMaxWidth(Double.MAX_VALUE);
-        VBox linkDetails = new VBox(4, label("RESUME / PORTFOLIO", "eyebrow"), url);
+        VBox linkDetails = new VBox(4, label("Resume or portfolio", "field"), url);
         HBox.setHgrow(linkDetails, Priority.ALWAYS);
         return row(10, linkDetails, copyLink);
     }

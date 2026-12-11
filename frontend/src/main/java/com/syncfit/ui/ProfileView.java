@@ -34,6 +34,7 @@ public final class ProfileView {
     private Button saveButton;
     private Label avatar;
     private Label headingName;
+    private Label headingEmail;
     private Label headingTitle;
 
     public ProfileView(AppState state, Consumer<UserAccount> onUpdated) {
@@ -51,11 +52,12 @@ public final class ProfileView {
         avatar.setMinSize(72, 72);
         avatar.setAlignment(Pos.CENTER);
         headingName = label(state.user().fullName(), "h2");
+        headingEmail = label(state.user().email(), "muted");
         headingTitle = label(state.user().professionalTitle(), "muted");
-        return page(head("YOUR ACCOUNT", "My profile",
+        return page(head("My profile",
             "Keep your details current so employers can understand your experience.",
             row(8, editButton, saveButton)),
-            card(row(16, avatar, new VBox(headingName, headingTitle)),
+            card(row(16, avatar, new VBox(4, headingName, headingEmail, headingTitle)),
                 body, error));
     }
 
@@ -103,19 +105,26 @@ public final class ProfileView {
 
     private void save() {
         try {
-            UserAccount updated = state.updateProfile(new ProfileUpdate(
+            ProfileUpdate update = new ProfileUpdate(
                 fields.get("Full name").getText(),
                 fields.get("Professional title").getText(),
                 fields.get("University").getText(),
                 fields.get("Department").getText(),
                 fields.get("Skills").getText(),
-                bioField.getText()));
-            avatar.setText(initials(updated.fullName()));
-            headingName.setText(updated.fullName());
-            headingTitle.setText(updated.professionalTitle().isBlank()
-                ? "Complete your professional title" : updated.professionalTitle());
-            setEditing(false);
-            onUpdated.accept(updated);
+                bioField.getText());
+            saveButton.setDisable(true);
+            UiSupport.runAsync(() -> state.updateProfile(update), updated -> {
+                avatar.setText(initials(updated.fullName()));
+                headingName.setText(updated.fullName());
+                headingTitle.setText(updated.professionalTitle().isBlank()
+                    ? "Complete your professional title" : updated.professionalTitle());
+                saveButton.setDisable(false);
+                setEditing(false);
+                onUpdated.accept(updated);
+            }, failure -> {
+                error.setText(UiSupport.errorMessage(failure));
+                saveButton.setDisable(false);
+            });
         } catch (IllegalArgumentException exception) {
             error.setText(exception.getMessage());
         }

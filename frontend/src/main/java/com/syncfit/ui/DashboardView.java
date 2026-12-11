@@ -33,6 +33,7 @@ public final class DashboardView {
     private String currentPage = "Overview";
     private Label accountName;
     private Label accountAvatar;
+    private Button logoutButton;
 
     public DashboardView(AppState state, Scene scene, Runnable onLogout) {
         this.state = state;
@@ -62,9 +63,10 @@ public final class DashboardView {
         accountAvatar.setMinSize(38, 38);
         accountAvatar.setAlignment(Pos.CENTER);
         accountName = label(state.user().fullName(), "strong");
+        logoutButton = button("↪  Log out", "outline", this::signOut);
         sidebar.getChildren().addAll(spacer,
-            UiSupport.row(10, accountAvatar, new VBox(accountName, label("Find + hire", "muted"))),
-            button("↪  Log out", "outline", onLogout));
+            UiSupport.row(10, accountAvatar, new VBox(accountName)),
+            logoutButton);
 
         BorderPane root = new BorderPane(content);
         root.setLeft(sidebar);
@@ -73,12 +75,25 @@ public final class DashboardView {
     }
 
     private void addNavigationItem(VBox sidebar, String item) {
-        Button navButton = new Button(item);
+        Button navButton = new Button(item, label(navigationIcon(item), "nav-icon"));
         navButton.getStyleClass().add("nav-link");
         navButton.setMaxWidth(Double.MAX_VALUE);
+        navButton.setGraphicTextGap(12);
         navButton.setOnAction(event -> showPage(item));
         navigation.put(item, navButton);
         sidebar.getChildren().add(navButton);
+    }
+
+    private static String navigationIcon(String item) {
+        return switch (item) {
+            case "Overview" -> "⌂";
+            case "Find jobs" -> "⌕";
+            case "Saved jobs" -> "♡";
+            case "My applications" -> "▤";
+            case "Post jobs" -> "＋";
+            case "My profile" -> "◉";
+            default -> "";
+        };
     }
 
     private static String initials(String fullName) {
@@ -116,6 +131,17 @@ public final class DashboardView {
 
     private void refreshCurrentPage() {
         showPage(currentPage);
+    }
+
+    private void signOut() {
+        logoutButton.setDisable(true);
+        UiSupport.runAsync(() -> {
+            state.signOut();
+            return null;
+        }, ignored -> onLogout.run(), failure -> {
+            logoutButton.setDisable(false);
+            UiSupport.showError(scene, failure);
+        });
     }
 
     private void updateAccount(UserAccount user) {

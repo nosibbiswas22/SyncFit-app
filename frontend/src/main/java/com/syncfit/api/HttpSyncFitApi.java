@@ -19,6 +19,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -31,8 +32,8 @@ public final class HttpSyncFitApi implements SyncFitApi {
     private final URI baseUri;
     private String token;
     private UserAccount currentUser;
-    private final Set<String> savedJobIds = new HashSet<>();
-    private final Set<String> appliedJobIds = new HashSet<>();
+    private final Set<String> savedJobIds = Collections.synchronizedSet(new HashSet<>());
+    private final Set<String> appliedJobIds = Collections.synchronizedSet(new HashSet<>());
 
     public HttpSyncFitApi() {
         this(configuredBaseUrl());
@@ -98,8 +99,10 @@ public final class HttpSyncFitApi implements SyncFitApi {
     public List<Job> savedJobs(String userId) {
         requireCurrentUser(userId);
         List<Job> jobs = mapJobs(send("GET", "users/me/saved-jobs", null, true));
-        savedJobIds.clear();
-        jobs.forEach(job -> savedJobIds.add(job.id()));
+        synchronized (savedJobIds) {
+            savedJobIds.clear();
+            jobs.forEach(job -> savedJobIds.add(job.id()));
+        }
         return jobs;
     }
 
@@ -181,7 +184,7 @@ public final class HttpSyncFitApi implements SyncFitApi {
         body.addProperty("company", currentUser.fullName());
         body.addProperty("mode", draft.mode());
         body.addProperty("type", draft.type());
-        body.addProperty("hours", draft.hours() + " hours/week");
+        body.addProperty("hours", draft.hours() + " hours/day");
         body.addProperty("pay", draft.pay());
         body.addProperty("shift", draft.shift());
         body.addProperty("deadline", draft.deadline());
@@ -306,8 +309,10 @@ public final class HttpSyncFitApi implements SyncFitApi {
     }
 
     private void refreshAppliedJobIds(List<Applicant> applications) {
-        appliedJobIds.clear();
-        applications.forEach(application -> appliedJobIds.add(application.jobId()));
+        synchronized (appliedJobIds) {
+            appliedJobIds.clear();
+            applications.forEach(application -> appliedJobIds.add(application.jobId()));
+        }
     }
 
     private static List<Job> mapJobs(JsonElement json) {

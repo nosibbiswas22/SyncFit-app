@@ -11,6 +11,7 @@ import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.Optional;
 
 import static com.syncfit.ui.UiSupport.button;
@@ -37,20 +38,38 @@ public final class OverviewView {
 
     public Node create() {
         String firstName = state.user().fullName().split("\\s+")[0];
+        VBox root = page(head(greeting() + ", " + firstName,
+            "Find flexible work and manage your opportunities from one place.", null),
+            label("Loading your workspace…", "muted"));
+        UiSupport.runAsync(() -> new OverviewData(
+            state.jobs(),
+            state.myApplications(),
+            state.appliedJobs(),
+            state.savedJobs(),
+            state.myPosts()), data -> render(root, firstName, data), failure -> {
+                root.getChildren().setAll(
+                    head(greeting() + ", " + firstName, "Find flexible work and manage your opportunities from one place.", null),
+                    label("Could not load your workspace: " + UiSupport.errorMessage(failure), "error"));
+                UiSupport.showError(null, failure);
+            });
+        return root;
+    }
+
+    private void render(VBox root, String firstName, OverviewData data) {
         HBox stats = new HBox(16,
-            stat("Applications", String.valueOf(state.appliedCount())),
-            stat("Saved jobs", String.valueOf(state.savedCount())),
-            stat("Your job posts", String.valueOf(state.myPosts().size())));
+            stat("Applications", String.valueOf(data.appliedJobs().size())),
+            stat("Saved jobs", String.valueOf(data.savedJobs().size())),
+            stat("Your job posts", String.valueOf(data.posts().size())));
 
         VBox applications = card(row(8, label("Recent applications", "h2"), grow(),
             button("Find jobs", "outline", onFindJobs)));
-        if (state.myApplications().isEmpty()) {
+        if (data.applications().isEmpty()) {
             applications.getChildren().add(new VBox(6,
                 label("Nothing submitted yet", "strong"),
                 label("When you apply for a role, you can follow its status here.", "muted")));
         }
-        for (Applicant application : state.myApplications()) {
-            Optional<Job> job = state.jobs().stream()
+        for (Applicant application : data.applications()) {
+            Optional<Job> job = data.jobs().stream()
                 .filter(row -> row.id().equals(application.jobId())).findFirst();
             if (job.isPresent()) {
                 applications.getChildren().add(row(12, logo(job.get().company()),
@@ -62,10 +81,11 @@ public final class OverviewView {
 
         VBox recommendations = card(row(8, label("Recommended for you", "h2"), grow(),
             button("Saved jobs", "outline", onSavedJobs)));
-        state.jobs().stream()
+        data.jobs().stream()
             .filter(job -> !job.ownerId().equals(state.user().id()))
             .filter(job -> !job.isExpired(LocalDate.now()))
-            .filter(job -> !state.hasApplied(job))
+            .filter(job -> data.applications().stream()
+                .noneMatch(application -> application.jobId().equals(job.id())))
             .limit(3)
             .forEach(job -> recommendations.getChildren().add(row(12, logo(job.company()),
                 new VBox(label(job.title(), "strong"),
@@ -73,8 +93,8 @@ public final class OverviewView {
                     label("Apply by " + UiSupport.formatDate(job.deadline()), "row-hint")),
                 grow(), label(job.pay() + " / month", "pill"))));
 
-        return page(
-            head("YOUR WORKSPACE", greeting() + ", " + firstName,
+        root.getChildren().setAll(
+            head(greeting() + ", " + firstName,
                 "Find flexible work and manage your opportunities from one place.",
                 button("Explore jobs", "primary", onFindJobs)),
             stats,
@@ -85,6 +105,10 @@ public final class OverviewView {
             recommendations);
     }
 
+    private record OverviewData(
+            List<Job> jobs, List<Applicant> applications, List<Job> appliedJobs,
+            List<Job> savedJobs, List<Job> posts) {}
+    
     private Node stat(String title, String value) {
         VBox tile = card(label(title, "muted"), label(value, "stat"));
         HBox.setHgrow(tile, Priority.ALWAYS);

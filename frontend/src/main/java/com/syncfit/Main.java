@@ -28,7 +28,6 @@ public class Main extends Application {
 
     private void showApp() {
         DashboardView dashboard = new DashboardView(state, scene, () -> {
-            state.signOut();
             scene.setRoot(LoginView.create(state, this::showApp));
         });
         scene.setRoot(dashboard.create());

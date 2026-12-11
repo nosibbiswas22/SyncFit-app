@@ -104,7 +104,7 @@ const profile = await apiFetch("/users/me", { token: session.token });
 
 The API returns errors as `{ "code": "...", "message": "..." }`. Use `message` to show a useful error in the UI.
 
-The website's **Download for Windows** link opens the project's [GitHub Releases](https://github.com/nosibbiswas22/SyncFit-app/releases). Publish a release and attach the generated `SyncFit-1.0.0.exe` installer there to make it available to visitors.
+The website's **Download for Windows** button serves `public/SyncFit-1.0.0.exe` directly. The separate [GitHub Releases](https://github.com/nosibbiswas22/SyncFit-app/releases) link lets visitors browse release notes and assets.
 
 Job `mode`, `type`, and `skills` are free-form strings. A user cannot apply to their own job, and can apply only once per job.
 

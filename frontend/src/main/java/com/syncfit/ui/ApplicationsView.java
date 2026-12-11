@@ -4,11 +4,13 @@ import com.syncfit.data.AppState;
 import com.syncfit.model.Applicant;
 import com.syncfit.model.Job;
 import javafx.scene.Node;
+import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
 import java.util.Comparator;
+import java.util.Map;
 
 import static com.syncfit.ui.UiSupport.card;
 import static com.syncfit.ui.UiSupport.grow;
@@ -29,29 +31,38 @@ public final class ApplicationsView {
 
     public Node create() {
         VBox applications = new VBox(12);
-        var records = state.myApplications().stream()
-            .sorted(Comparator.comparing(Applicant::appliedAt).reversed())
-            .toList();
-        var appliedJobs = state.appliedJobs();
-        if (records.isEmpty()) {
-            VBox empty = new VBox(10,
-                label("No applications yet", "h2"),
-                label("When you apply for a role, its review status will appear here.", "muted"),
-                UiSupport.button("Browse jobs", "primary", onFindJobs));
-            empty.getStyleClass().add("empty-card");
-            applications.getChildren().add(empty);
-        }
-        for (Applicant application : records) {
-            Job job = appliedJobs.stream()
-                .filter(item -> item.id().equals(application.jobId()))
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException(
-                    "Application references missing job " + application.jobId()));
-            applications.getChildren().add(applicationCard(application, job));
-        }
-        return page(head("YOUR JOB SEARCH", "My applications",
+        Label summary = label("Loading your applications…", "muted");
+        VBox root = page(head("My applications",
             "Track employer decisions, application dates, and deadlines.", null),
-            applications);
+            summary, applications);
+        UiSupport.runAsync(() -> Map.entry(state.myApplications(), state.appliedJobs()), data -> {
+            var records = data.getKey().stream()
+                .sorted(Comparator.comparing(Applicant::appliedAt).reversed())
+                .toList();
+            var appliedJobs = data.getValue();
+            root.getChildren().remove(summary);
+            applications.getChildren().clear();
+            if (records.isEmpty()) {
+                VBox empty = new VBox(10,
+                    label("No applications yet", "h2"),
+                    label("When you apply for a role, its review status will appear here.", "muted"),
+                    UiSupport.button("Browse jobs", "primary", onFindJobs));
+                empty.getStyleClass().add("empty-card");
+                applications.getChildren().add(empty);
+            }
+            for (Applicant application : records) {
+                Job job = appliedJobs.stream()
+                    .filter(item -> item.id().equals(application.jobId()))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException(
+                        "Application references missing job " + application.jobId()));
+                applications.getChildren().add(applicationCard(application, job));
+            }
+        }, failure -> {
+            summary.setText("Could not load your applications: " + UiSupport.errorMessage(failure));
+            UiSupport.showError(null, failure);
+        });
+        return root;
     }
 
     private Node applicationCard(Applicant application, Job job) {
@@ -68,7 +79,7 @@ public final class ApplicationsView {
             new HBox(18,
                 label("Applied · " + UiSupport.formatDate(application.appliedAt()), "muted"),
                 label(deadlineText, deadlinePassed ? "status-rejected" : "muted")),
-            label(job.type() + " · " + job.hours() + " hrs/week · " + job.pay() + " / month", "muted"));
+            label(job.type() + " · " + job.hours() + " hrs/day · " + job.pay() + " / month", "muted"));
     }
 
     private static String statusText(Applicant application) {

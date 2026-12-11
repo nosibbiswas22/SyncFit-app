@@ -1,8 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "SyncFit | Find work that fits your life",
-  description: "Explore opportunities and manage your job search with SyncFit.",
+  title: "SyncFit | Skills Meet Opportunity",
+  description: "Discover opportunities, manage applications, and find your fit with SyncFit for Windows.",
 };
 
 export default function RootLayout({ children }) {

@@ -39,12 +39,23 @@
   -fx-cursor: hand;
 }
 
+.nav-link .nav-icon {
+  -fx-font-size: 17px;
+  -fx-text-fill: #718070;
+  -fx-min-width: 24px;
+  -fx-alignment: CENTER;
+}
+
 .nav-link:hover {
   -fx-background-color: #eef4ed;
 }
 
 .nav-link.active {
   -fx-background-color: #28643a;
+  -fx-text-fill: #ffffff;
+}
+
+.nav-link.active .nav-icon {
   -fx-text-fill: #ffffff;
 }
 
@@ -84,12 +95,6 @@
 
 .muted {
   -fx-text-fill: #6b776b;
-}
-
-.eyebrow {
-  -fx-font-size: 10.5px;
-  -fx-font-weight: 800;
-  -fx-text-fill: #28643a;
 }
 
 .field {
@@ -259,12 +264,46 @@
   -fx-border-width: 1.4;
 }
 
+.password-toggle {
+  -fx-background-color: transparent;
+  -fx-background-radius: 8;
+  -fx-padding: 7 9;
+  -fx-cursor: hand;
+}
+
+.password-toggle:hover, .password-toggle:selected {
+  -fx-background-color: #eef4ed;
+}
+
+.password-eye-outline, .password-eye-slash {
+  -fx-stroke: #6b776b;
+  -fx-stroke-width: 1.6;
+}
+
+.password-eye-pupil {
+  -fx-fill: #6b776b;
+}
+
 .text-area .content {
   -fx-background-color: #ffffff;
 }
 
 .story {
-  -fx-background-color: linear-gradient(to bottom right, #193f27, #28643a);
+  -fx-background-color: linear-gradient(to bottom right, #112e1d 0%, #1b4a2d 54%, #2c7040 100%);
+}
+
+.story-emblem {
+  -fx-background-color: rgba(255, 255, 255, 0.1);
+  -fx-background-radius: 24;
+  -fx-border-color: rgba(255, 255, 255, 0.18);
+  -fx-border-radius: 24;
+  -fx-padding: 10;
+}
+
+.story-kicker {
+  -fx-font-size: 10px;
+  -fx-font-weight: 800;
+  -fx-text-fill: #c1e3bd;
 }
 
 .story-title {
@@ -281,20 +320,36 @@
 
 .story-foot {
   -fx-text-fill: #a9c8a6;
-  -fx-padding: 24 0 0 0;
+  -fx-padding: 12 0 0 0;
 }
 
-.feature-number {
-  -fx-text-fill: #c1e3bd;
+.feature-item {
+  -fx-padding: 10 12;
+  -fx-background-color: rgba(255, 255, 255, 0.07);
+  -fx-background-radius: 14;
+  -fx-border-color: rgba(255, 255, 255, 0.11);
+  -fx-border-radius: 14;
+}
+
+.feature-icon-wrap {
+  -fx-background-color: rgba(217, 242, 201, 0.15);
+  -fx-background-radius: 19;
+}
+
+.feature-icon {
+  -fx-font-size: 19px;
   -fx-font-weight: 800;
+  -fx-text-fill: #d3efbb;
 }
 
 .feature-text {
+  -fx-font-size: 13px;
+  -fx-font-weight: 600;
   -fx-text-fill: #f2f7f1;
 }
 
 .login-right {
-  -fx-background-color: #f5f7f3;
+  -fx-background-color: linear-gradient(to bottom right, #f8faf7, #edf2eb);
 }
 
 .auth-card {
@@ -302,8 +357,20 @@
   -fx-background-radius: 22;
   -fx-border-color: #e5e9e2;
   -fx-border-radius: 22;
-  -fx-padding: 34;
-  -fx-effect: dropshadow(gaussian, rgba(28, 48, 30, 0.08), 24, 0.12, 0, 5);
+  -fx-padding: 36 38;
+  -fx-effect: dropshadow(gaussian, rgba(28, 48, 30, 0.1), 28, 0.14, 0, 8);
+}
+
+.auth-button-icon {
+  -fx-font-size: 17px;
+  -fx-font-weight: 800;
+  -fx-text-fill: #ffffff;
+}
+
+.auth-switch-icon {
+  -fx-font-size: 15px;
+  -fx-font-weight: 800;
+  -fx-text-fill: #28643a;
 }
 
 .demo-credentials {

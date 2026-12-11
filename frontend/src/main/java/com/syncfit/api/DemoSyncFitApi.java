@@ -199,8 +199,8 @@ public final class DemoSyncFitApi implements SyncFitApi {
         if (!WORK_MODES.contains(draft.mode()) || !JOB_TYPES.contains(draft.type())) {
             throw new IllegalArgumentException("Choose a supported work mode and job type.");
         }
-        if (draft.hours() < 1 || draft.hours() > 40) {
-            throw new IllegalArgumentException("Hours must be between 1 and 40 per week.");
+        if (draft.hours() < 1 || draft.hours() > 24) {
+            throw new IllegalArgumentException("Hours must be between 1 and 24 per day.");
         }
         String pay = required(draft.pay(), "Enter monthly pay or Negotiable.");
         String shift = required(draft.shift(), "Set a work shift.");
